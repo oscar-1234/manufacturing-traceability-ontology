@@ -1,0 +1,495 @@
+@prefix : <https://example.org/production-traceability/> .
+@prefix d: <https://example.org/production-traceability/data/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <https://example.org/production-traceability/data/> .
+
+<https://example.org/production-traceability/data> rdf:type owl:Ontology ;
+    owl:imports <https://example.org/production-traceability> ;
+    dcterms:creator "Oscar" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    rdfs:label "production traceability – sample data"@en , "tracciabilità della produzione – dati di prova"@it ;
+    rdfs:comment "Fictitious sample data for the production traceability ontology: one plant, three departments, five orders and six production confirmations."@en ,
+                 "Dati fittizi di prova per l'ontologia di tracciabilità della produzione: uno stabilimento, tre reparti, cinque ordini e sei conferme di produzione."@it ;
+    owl:versionInfo 1.0 .
+
+#################################################################
+#    Plant structure				@en
+#    Struttura dello stabilimento	@it
+#################################################################
+
+d:Plant1 rdf:type owl:NamedIndividual , :Plant ;
+    rdfs:label "Stabilimento 1"@it , "Plant 1"@en ;
+    :hasDepartment d:Dept_Machining ;
+    :hasDepartment d:Dept_Moulding ;
+    :hasDepartment d:Dept_FinishingTesting .
+
+d:Dept_Machining rdf:type owl:NamedIndividual , :Department ;
+    rdfs:label "Lavorazioni meccaniche"@it , "Machining"@en ;
+    :hasWorkCenter d:WC_Turning ;
+    :hasWorkCenter d:WC_Milling .
+
+d:Dept_Moulding rdf:type owl:NamedIndividual , :Department ;
+    rdfs:label "Stampaggio"@it , "Moulding"@en ;
+    :hasWorkCenter d:WC_InjectionMoulding .
+
+d:Dept_FinishingTesting rdf:type owl:NamedIndividual , :Department ;
+    rdfs:label "Finitura e collaudo"@it , "Finishing and testing"@en ;
+    :hasWorkCenter d:WC_Coupling ;
+    :hasWorkCenter d:WC_PressureTest .
+
+d:WC_Turning rdf:type owl:NamedIndividual , :WorkCenter ;
+    rdfs:label "Tornitura"@it , "Turning"@en ;
+    :hasMachine d:M_CNCLathe ;
+    :hasMachine d:M_ManualLathe .
+
+d:WC_Milling rdf:type owl:NamedIndividual , :WorkCenter ;
+    rdfs:label "Fresatura"@it , "Milling"@en ;
+    :hasMachine d:M_MillingMachine ;
+    :requires d:EQ_FixtureJig .
+
+d:WC_InjectionMoulding rdf:type owl:NamedIndividual , :WorkCenter ;
+    rdfs:label "Stampaggio a iniezione"@it , "Injection moulding"@en ;
+    :hasMachine d:M_InjectionPress ;
+    :requires d:EQ_MouldCover .
+
+d:WC_Coupling rdf:type owl:NamedIndividual , :WorkCenter ;
+    rdfs:label "Accoppiamento"@it , "Coupling"@en ;
+    :hasMachine d:M_CouplingBench ;
+    :requires d:EQ_FixtureJig .
+
+d:WC_PressureTest rdf:type owl:NamedIndividual , :WorkCenter ;
+    rdfs:label "Collaudo a pressione"@it , "Pressure testing"@en ;
+    :hasMachine d:M_PressureTestBench ;
+    :requires d:EQ_GaugeControl .
+
+#################################################################
+#    Machinery and equipment	@en
+#    Macchinari e attrezzature	@it
+#################################################################
+
+d:M_CNCLathe rdf:type owl:NamedIndividual , :Machine ;
+    rdfs:label "Tornio CNC"@it , "CNC lathe"@en ;
+    :hasAutomationLevel :Automatic .
+
+d:M_ManualLathe rdf:type owl:NamedIndividual , :Machine ;
+    rdfs:label "Tornio manuale"@it , "Manual lathe"@en ;
+    :hasAutomationLevel :Manual .
+
+d:M_MillingMachine rdf:type owl:NamedIndividual , :Machine ;
+    rdfs:label "Fresatrice"@it , "Milling machine"@en ;
+    :hasAutomationLevel :SemiAutomatic .
+
+d:M_InjectionPress rdf:type owl:NamedIndividual , :Machine ;
+    rdfs:label "Pressa a iniezione"@it , "Injection press"@en ;
+    :hasAutomationLevel :Automatic .
+
+d:M_CouplingBench rdf:type owl:NamedIndividual , :Machine ;
+    rdfs:label "Banco di accoppiamento"@it , "Coupling bench"@en ;
+    :hasAutomationLevel :Manual .
+
+d:M_PressureTestBench rdf:type owl:NamedIndividual , :Machine ;
+    rdfs:label "Banco prova pressione"@it , "Pressure test bench"@en ;
+    :hasAutomationLevel :SemiAutomatic .
+
+d:EQ_MouldCover rdf:type owl:NamedIndividual , :Equipment ;
+    rdfs:label "Stampo coperchio"@it , "Cover mould"@en ;
+    rdfs:comment "Stampo per la formatura del coperchio."@it , "Mould used to form the cover."@en .
+
+d:EQ_FixtureJig rdf:type owl:NamedIndividual , :Equipment ;
+    rdfs:label "Maschera di fissaggio"@it , "Fixture jig"@en ;
+    rdfs:comment "Maschera che blocca il pezzo durante la lavorazione o l'accoppiamento."@it , "Jig that holds the part during machining or coupling."@en .
+
+d:EQ_GaugeControl rdf:type owl:NamedIndividual , :Equipment ;
+    rdfs:label "Calibro di controllo"@it , "Control gauge"@en ;
+    rdfs:comment "Calibro per la verifica dimensionale dei pezzi."@it , "Gauge for dimensional checks."@en .
+
+#################################################################
+#    Suppliers and operators	@it
+#    Fornitori e operatori		@en
+#################################################################
+
+d:SupplierA rdf:type owl:NamedIndividual , :Supplier ;
+    rdfs:label "Fornitore A"@it , "Supplier A"@en ;
+    :supplies d:M_InjectionPress ;
+    :supplies d:RM_AluminiumBar .
+
+d:SupplierB rdf:type owl:NamedIndividual , :Supplier ;
+    rdfs:label "Fornitore B"@it , "Supplier B"@en ;
+    :supplies d:RM_AluminiumBar ;
+    :supplies d:RM_ResinGranules .
+
+d:Operator_Mario rdf:type owl:NamedIndividual , :Operator ;
+    rdfs:label "Mario"@it , "Mario"@en .
+
+d:Operator_Luca rdf:type owl:NamedIndividual , :Operator ;
+    rdfs:label "Luca"@it , "Luca"@en .
+
+d:Operator_Aldo rdf:type owl:NamedIndividual , :Operator ;
+    rdfs:label "Aldo"@it , "Aldo"@en .
+
+#################################################################
+#    Materials	@en
+#    Materiali	@it
+#################################################################
+
+d:RM_AluminiumBar rdf:type owl:NamedIndividual , :RawMaterial ;
+    rdfs:label "Barra in alluminio"@it , "Aluminium bar"@en ;
+    rdfs:comment "Materia prima: barra di alluminio da cui si ricava il corpo."@it , "Raw material: aluminium bar from which the body is machined."@en ;
+    :hasBaseUnit :Kilogram ;
+    :hasProductCategory :Metal .
+
+d:RM_ResinGranules rdf:type owl:NamedIndividual , :RawMaterial ;
+    rdfs:label "Granulato di resina"@it , "Resin granules"@en ;
+    rdfs:comment "Materia prima: granulato di resina per lo stampaggio."@it , "Raw material: resin granules for moulding."@en ;
+    :hasBaseUnit :Kilogram ;
+    :hasProductCategory :Plastic .
+
+d:SF_MachinedBody rdf:type owl:NamedIndividual , :SemifinishedProduct ;
+    rdfs:label "Corpo lavorato"@it , "Machined body"@en ;
+    rdfs:comment "Semilavorato: corpo della valvola ottenuto per lavorazione meccanica."@it , "Semifinished product: valve body obtained by machining."@en ;
+    :hasBaseUnit :Piece ;
+    :hasProductCategory :Metal ;
+    :hasMasterBillOfMaterial d:BOM_Body_Master ;
+    :hasMasterRouting d:RT_Body_Master .
+
+d:SF_MouldedCover rdf:type owl:NamedIndividual , :SemifinishedProduct ;
+    rdfs:label "Coperchio stampato"@it , "Moulded cover"@en ;
+    rdfs:comment "Semilavorato: coperchio ottenuto per stampaggio a iniezione."@it , "Semifinished product: cover obtained by injection moulding."@en ;
+    :hasBaseUnit :Piece ;
+    :hasProductCategory :Plastic ;
+    :hasMasterBillOfMaterial d:BOM_Cover_Master ;
+    :hasMasterRouting d:RT_Cover_Master .
+
+d:FG_ValveAssembly rdf:type owl:NamedIndividual , :FinishedProduct ;
+    rdfs:label "Gruppo valvola"@it , "Valve assembly"@en ;
+    rdfs:comment "Prodotto finito: corpo e coperchio accoppiati e collaudati."@it , "Finished product: body and cover coupled and tested."@en ;
+    :hasBaseUnit :Piece ;
+    :hasProductCategory :Metal ;
+    :hasMasterBillOfMaterial d:BOM_Valve_Master ;
+    :hasMasterRouting d:RT_Valve_Master .
+
+#################################################################
+#    Master bills of materials and routings, documents	@en
+#    Distinte e cicli master, documenti					@it
+#################################################################
+
+d:BOM_Body_Master rdf:type owl:NamedIndividual , :BillOfMaterial ;
+    rdfs:label "Distinta master del corpo lavorato"@it , "Machined body master BOM"@en ;
+    :hasComponent d:RM_AluminiumBar .
+
+d:BOM_Cover_Master rdf:type owl:NamedIndividual , :BillOfMaterial ;
+    rdfs:label "Distinta master del coperchio stampato"@it , "Moulded cover master BOM"@en ;
+    :hasComponent d:RM_ResinGranules .
+
+d:BOM_Valve_Master rdf:type owl:NamedIndividual , :BillOfMaterial ;
+    rdfs:label "Distinta master del gruppo valvola"@it , "Valve assembly master BOM"@en ;
+    :hasComponent d:SF_MachinedBody ;
+    :hasComponent d:SF_MouldedCover .
+
+d:DOC_BodyDrawing rdf:type owl:NamedIndividual , :TechnicalDocument ;
+    rdfs:label "Disegno del corpo"@it , "Body drawing"@en ;
+    rdfs:comment "Disegno tecnico del corpo valvola."@it , "Technical drawing of the valve body."@en .
+
+d:DOC_TestInstruction rdf:type owl:NamedIndividual , :TechnicalDocument ;
+    rdfs:label "Istruzione di collaudo"@it , "Test instruction"@en ;
+    rdfs:comment "Istruzione per il collaudo a pressione del gruppo valvola."@it , "Instruction for the pressure test of the valve assembly."@en .
+
+d:OPM_Body_Turning rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Tornitura del corpo (master)"@it , "Body turning (master)"@en ;
+    rdfs:comment "Tornitura del corpo dalla barra in alluminio."@it , "Turning of the body from the aluminium bar."@en ;
+    :isExecutedIn d:WC_Turning .
+
+d:OPM_Body_Milling rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Fresatura del corpo (master)"@it , "Body milling (master)"@en ;
+    rdfs:comment "Fresatura delle sedi e dei fori del corpo."@it , "Milling of the seats and holes of the body."@en ;
+    :isExecutedIn d:WC_Milling .
+
+d:OPM_Cover_Moulding rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Stampaggio del coperchio (master)"@it , "Cover moulding (master)"@en ;
+    rdfs:comment "Stampaggio a iniezione del coperchio in resina."@it , "Injection moulding of the resin cover."@en ;
+    :isExecutedIn d:WC_InjectionMoulding .
+
+d:OPM_Valve_Coupling rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Accoppiamento corpo e coperchio (master)"@it , "Body and cover coupling (master)"@en ;
+    rdfs:comment "Accoppiamento del corpo con il coperchio."@it , "Coupling of the body with the cover."@en ;
+    :isExecutedIn d:WC_Coupling .
+
+d:OPM_Valve_PressureTest rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Collaudo a pressione (master)"@it , "Pressure test (master)"@en ;
+    rdfs:comment "Collaudo a pressione del gruppo valvola."@it , "Pressure test of the valve assembly."@en ;
+    :isExecutedIn d:WC_PressureTest .
+
+d:RT_Body_Master rdf:type owl:NamedIndividual , :Routing ;
+    rdfs:label "Ciclo master del corpo lavorato"@it , "Machined body master routing"@en ;
+    :hasOperation d:OPM_Body_Turning ;
+    :hasOperation d:OPM_Body_Milling ;
+    :hasDocument d:DOC_BodyDrawing .
+
+d:RT_Cover_Master rdf:type owl:NamedIndividual , :Routing ;
+    rdfs:label "Ciclo master del coperchio stampato"@it , "Moulded cover master routing"@en ;
+    :hasOperation d:OPM_Cover_Moulding .
+
+d:RT_Valve_Master rdf:type owl:NamedIndividual , :Routing ;
+    rdfs:label "Ciclo master del gruppo valvola"@it , "Valve assembly master routing"@en ;
+    :hasOperation d:OPM_Valve_Coupling ;
+    :hasOperation d:OPM_Valve_PressureTest ;
+    :hasDocument d:DOC_TestInstruction .
+
+#################################################################
+#	 Supplier batches and goods receipts	@en
+#    Lotti fornitore ed entrate merci		@it
+#################################################################
+
+d:SBatch_AL_A01 rdf:type owl:NamedIndividual , :SupplierBatch ;
+    rdfs:label "Lotto fornitore AL-A01"@it , "Supplier batch AL-A01"@en ;
+    :isBatchOf d:RM_AluminiumBar .
+
+d:SBatch_AL_B01 rdf:type owl:NamedIndividual , :SupplierBatch ;
+    rdfs:label "Lotto fornitore AL-B01"@it , "Supplier batch AL-B01"@en ;
+    :isBatchOf d:RM_AluminiumBar .
+
+d:SBatch_RES_B01 rdf:type owl:NamedIndividual , :SupplierBatch ;
+    rdfs:label "Lotto fornitore RES-B01"@it , "Supplier batch RES-B01"@en ;
+    :isBatchOf d:RM_ResinGranules .
+
+d:GR_1 rdf:type owl:NamedIndividual , :GoodsReceipt ;
+    rdfs:label "Entrata merci 1"@it , "Goods receipt 1"@en ;
+    :hasMaterial d:RM_AluminiumBar ;
+    :hasBatch d:SBatch_AL_A01 ;
+    :hasSupplier d:SupplierA ;
+    :goodsReceiptDate "2026-11-10T08:30:00"^^xsd:dateTime ;
+    :goodsReceiptQuantity "500.0"^^xsd:decimal .
+
+d:GR_2 rdf:type owl:NamedIndividual , :GoodsReceipt ;
+    rdfs:label "Entrata merci 2"@it , "Goods receipt 2"@en ;
+    :hasMaterial d:RM_AluminiumBar ;
+    :hasBatch d:SBatch_AL_B01 ;
+    :hasSupplier d:SupplierB ;
+    :goodsReceiptDate "2026-11-12T09:15:00"^^xsd:dateTime ;
+    :goodsReceiptQuantity "400.0"^^xsd:decimal .
+
+d:GR_3 rdf:type owl:NamedIndividual , :GoodsReceipt ;
+    rdfs:label "Entrata merci 3"@it , "Goods receipt 3"@en ;
+    :hasMaterial d:RM_ResinGranules ;
+    :hasBatch d:SBatch_RES_B01 ;
+    :hasSupplier d:SupplierB ;
+    :goodsReceiptDate "2026-11-13T10:00:00"^^xsd:dateTime ;
+    :goodsReceiptQuantity "250.0"^^xsd:decimal .
+
+#################################################################
+#	 Production batches		@it
+#    Lotti di produzione	@en
+#################################################################
+
+d:Batch_123 rdf:type owl:NamedIndividual , :ProductionBatch ;
+    rdfs:label "Lotto 123"@it , "Batch 123"@en ;
+    :isBatchOf d:SF_MachinedBody .
+
+d:Batch_321 rdf:type owl:NamedIndividual , :ProductionBatch ;
+    rdfs:label "Lotto 321"@it , "Batch 321"@en ;
+    :isBatchOf d:SF_MachinedBody .
+
+d:Batch_456 rdf:type owl:NamedIndividual , :ProductionBatch ;
+    rdfs:label "Lotto 456"@it , "Batch 456"@en ;
+    :isBatchOf d:SF_MouldedCover .
+
+d:Batch_900 rdf:type owl:NamedIndividual , :ProductionBatch ;
+    rdfs:label "Lotto 900"@it , "Batch 900"@en ;
+    :isBatchOf d:FG_ValveAssembly .
+
+#################################################################
+#    Production orders with executable routings and bills of materials	@en
+#    Ordini di produzione con cicli e distinte esecutivi	@it
+#################################################################
+
+d:PO_BODY_1 rdf:type owl:NamedIndividual , :ProductionOrder ;
+    rdfs:label "Ordine corpo 1"@it , "Body order 1"@en ;
+    :hasStatus :Completed ;
+    :producesMaterial d:SF_MachinedBody ;
+    :producesBatch d:Batch_123 ;
+    :hasStartDate "2026-11-18T08:00:00"^^xsd:dateTime ;
+    :hasFinishDate "2026-11-18T16:00:00"^^xsd:dateTime ;
+    :hasRouting d:RT_PO_BODY_1 ;
+    :hasBillOfMaterial d:BOM_PO_BODY_1 ;
+    :hasConfirmation d:C_B1 .
+
+d:RT_PO_BODY_1 rdf:type owl:NamedIndividual , :Routing ;
+    rdfs:label "Ciclo esecutivo – ordine corpo 1"@it , "Executive routing – body order 1"@en ;
+    :isDerivedFrom d:RT_Body_Master ;
+    :hasOperation d:OP_PO_BODY_1_Turning ;
+    :hasOperation d:OP_PO_BODY_1_Milling ;
+    :hasDocument d:DOC_BodyDrawing .
+
+d:BOM_PO_BODY_1 rdf:type owl:NamedIndividual , :BillOfMaterial ;
+    rdfs:label "Distinta esecutiva – ordine corpo 1"@it , "Executive BOM – body order 1"@en ;
+    :isDerivedFrom d:BOM_Body_Master ;
+    :hasComponent d:RM_AluminiumBar .
+
+d:OP_PO_BODY_1_Turning rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Tornitura del corpo (ordine corpo 1)"@it , "Body turning (body order 1)"@en ;
+    rdfs:comment "Tornitura del corpo dalla barra in alluminio."@it , "Turning of the body from the aluminium bar."@en ;
+    :isExecutedIn d:WC_Turning .
+
+d:OP_PO_BODY_1_Milling rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Fresatura del corpo (ordine corpo 1)"@it , "Body milling (body order 1)"@en ;
+    rdfs:comment "Fresatura delle sedi e dei fori del corpo."@it , "Milling of the seats and holes of the body."@en ;
+    :isExecutedIn d:WC_Milling .
+
+d:PO_BODY_2 rdf:type owl:NamedIndividual , :ProductionOrder ;
+    rdfs:label "Ordine corpo 2"@it , "Body order 2"@en ;
+    :hasStatus :Completed ;
+    :producesMaterial d:SF_MachinedBody ;
+    :producesBatch d:Batch_321 ;
+    :hasStartDate "2026-11-19T08:00:00"^^xsd:dateTime ;
+    :hasFinishDate "2026-11-19T17:00:00"^^xsd:dateTime ;
+    :hasRouting d:RT_PO_BODY_2 ;
+    :hasBillOfMaterial d:BOM_PO_BODY_2 ;
+    :hasConfirmation d:C_B2 .
+
+d:RT_PO_BODY_2 rdf:type owl:NamedIndividual , :Routing ;
+    rdfs:label "Ciclo esecutivo – ordine corpo 2"@it , "Executive routing – body order 2"@en ;
+    :isDerivedFrom d:RT_Body_Master ;
+    :hasOperation d:OP_PO_BODY_2_Turning ;
+    :hasOperation d:OP_PO_BODY_2_Milling ;
+    :hasDocument d:DOC_BodyDrawing .
+
+d:BOM_PO_BODY_2 rdf:type owl:NamedIndividual , :BillOfMaterial ;
+    rdfs:label "Distinta esecutiva – ordine corpo 2"@it , "Executive BOM – body order 2"@en ;
+    :isDerivedFrom d:BOM_Body_Master ;
+    :hasComponent d:RM_AluminiumBar .
+
+d:OP_PO_BODY_2_Turning rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Tornitura del corpo (ordine corpo 2)"@it , "Body turning (body order 2)"@en ;
+    rdfs:comment "Tornitura del corpo dalla barra in alluminio."@it , "Turning of the body from the aluminium bar."@en ;
+    :isExecutedIn d:WC_Turning .
+
+d:OP_PO_BODY_2_Milling rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Fresatura del corpo (ordine corpo 2)"@it , "Body milling (body order 2)"@en ;
+    rdfs:comment "Fresatura delle sedi e dei fori del corpo."@it , "Milling of the seats and holes of the body."@en ;
+    :isExecutedIn d:WC_Milling .
+
+d:PO_COVER_1 rdf:type owl:NamedIndividual , :ProductionOrder ;
+    rdfs:label "Ordine coperchio 1"@it , "Cover order 1"@en ;
+    :hasStatus :Completed ;
+    :producesMaterial d:SF_MouldedCover ;
+    :producesBatch d:Batch_456 ;
+    :hasStartDate "2026-11-20T08:00:00"^^xsd:dateTime ;
+    :hasFinishDate "2026-11-20T15:00:00"^^xsd:dateTime ;
+    :hasRouting d:RT_PO_COVER_1 ;
+    :hasBillOfMaterial d:BOM_PO_COVER_1 ;
+    :hasConfirmation d:C_C1 .
+
+d:RT_PO_COVER_1 rdf:type owl:NamedIndividual , :Routing ;
+    rdfs:label "Ciclo esecutivo – ordine coperchio 1"@it , "Executive routing – cover order 1"@en ;
+    :isDerivedFrom d:RT_Cover_Master ;
+    :hasOperation d:OP_PO_COVER_1_Moulding .
+
+d:BOM_PO_COVER_1 rdf:type owl:NamedIndividual , :BillOfMaterial ;
+    rdfs:label "Distinta esecutiva – ordine coperchio 1"@it , "Executive BOM – cover order 1"@en ;
+    :isDerivedFrom d:BOM_Cover_Master ;
+    :hasComponent d:RM_ResinGranules .
+
+d:OP_PO_COVER_1_Moulding rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Stampaggio del coperchio (ordine coperchio 1)"@it , "Cover moulding (cover order 1)"@en ;
+    rdfs:comment "Stampaggio a iniezione del coperchio in resina."@it , "Injection moulding of the resin cover."@en ;
+    :isExecutedIn d:WC_InjectionMoulding .
+
+d:PO_VALVE_1 rdf:type owl:NamedIndividual , :ProductionOrder ;
+    rdfs:label "Ordine gruppo valvola 1"@it , "Valve assembly order 1"@en ;
+    :hasStatus :WorkInProgress ;
+    :producesMaterial d:FG_ValveAssembly ;
+    :producesBatch d:Batch_900 ;
+    :hasStartDate "2026-11-23T08:00:00"^^xsd:dateTime ;
+    :hasRouting d:RT_PO_VALVE_1 ;
+    :hasBillOfMaterial d:BOM_PO_VALVE_1 ;
+    :hasConfirmation d:C_V1 ;
+    :hasConfirmation d:C_V2 ;
+    :hasConfirmation d:C_V3 .
+
+d:RT_PO_VALVE_1 rdf:type owl:NamedIndividual , :Routing ;
+    rdfs:label "Ciclo esecutivo – ordine gruppo valvola 1"@it , "Executive routing – valve assembly order 1"@en ;
+    :isDerivedFrom d:RT_Valve_Master ;
+    :hasOperation d:OP_PO_VALVE_1_Coupling ;
+    :hasOperation d:OP_PO_VALVE_1_PressureTest ;
+    :hasDocument d:DOC_TestInstruction .
+
+d:BOM_PO_VALVE_1 rdf:type owl:NamedIndividual , :BillOfMaterial ;
+    rdfs:label "Distinta esecutiva – ordine gruppo valvola 1"@it , "Executive BOM – valve assembly order 1"@en ;
+    :isDerivedFrom d:BOM_Valve_Master ;
+    :hasComponent d:SF_MachinedBody ;
+    :hasComponent d:SF_MouldedCover .
+
+d:OP_PO_VALVE_1_Coupling rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Accoppiamento corpo e coperchio (ordine gruppo valvola 1)"@it , "Body and cover coupling (valve assembly order 1)"@en ;
+    rdfs:comment "Accoppiamento del corpo con il coperchio."@it , "Coupling of the body with the cover."@en ;
+    :isExecutedIn d:WC_Coupling .
+
+d:OP_PO_VALVE_1_PressureTest rdf:type owl:NamedIndividual , :RoutingOperation ;
+    rdfs:label "Collaudo a pressione (ordine gruppo valvola 1)"@it , "Pressure test (valve assembly order 1)"@en ;
+    rdfs:comment "Collaudo a pressione del gruppo valvola."@it , "Pressure test of the valve assembly."@en ;
+    :isExecutedIn d:WC_PressureTest .
+
+d:PO_VALVE_2 rdf:type owl:NamedIndividual , :ProductionOrder ;
+    rdfs:label "Ordine gruppo valvola 2"@it , "Valve assembly order 2"@en ;
+    :hasStatus :Open ;
+    :producesMaterial d:FG_ValveAssembly .
+
+#################################################################
+#    Production confirmations	@en
+#    Conferme di produzione		@it
+#################################################################
+
+d:C_B1 rdf:type owl:NamedIndividual , :ProductionConfirmation ;
+    rdfs:label "Conferma 1 – ordine corpo 1"@it , "Confirmation 1 – body order 1"@en ;
+    :hasConfirmationDate "2026-11-18T09:00:00"^^xsd:dateTime ;
+    :isPerformedBy d:Operator_Mario ;
+    :hasGoodQuantity "20.0"^^xsd:decimal ;
+    :consumesBatch d:SBatch_AL_A01 .
+
+d:C_B2 rdf:type owl:NamedIndividual , :ProductionConfirmation ;
+    rdfs:label "Conferma 1 – ordine corpo 2"@it , "Confirmation 1 – body order 2"@en ;
+    :hasConfirmationDate "2026-11-19T14:00:00"^^xsd:dateTime ;
+    :isPerformedBy d:Operator_Luca ;
+    :hasGoodQuantity "18.0"^^xsd:decimal ;
+    :hasScrapQuantity "2.0"^^xsd:decimal ;
+    :hasScrapReason :SetupProblem ;
+    :consumesBatch d:SBatch_AL_B01 ;
+    :hasCriticalitySeverity :Medium ;
+    :hasCriticalityReason :MachineOverheats .
+
+d:C_C1 rdf:type owl:NamedIndividual , :ProductionConfirmation ;
+    rdfs:label "Conferma 1 – ordine coperchio 1"@it , "Confirmation 1 – cover order 1"@en ;
+    :hasConfirmationDate "2026-11-20T11:00:00"^^xsd:dateTime ;
+    :isPerformedBy d:Operator_Aldo ;
+    :hasGoodQuantity "30.0"^^xsd:decimal ;
+    :consumesBatch d:SBatch_RES_B01 .
+
+d:C_V1 rdf:type owl:NamedIndividual , :ProductionConfirmation ;
+    rdfs:label "Conferma 1 – ordine gruppo valvola 1"@it , "Confirmation 1 – valve assembly order 1"@en ;
+    :hasConfirmationDate "2026-11-23T10:00:00"^^xsd:dateTime ;
+    :isPerformedBy d:Operator_Mario ;
+    :hasGoodQuantity "5.0"^^xsd:decimal ;
+    :consumesBatch d:Batch_123 ;
+    :consumesBatch d:Batch_321 ;
+    :consumesBatch d:Batch_456 .
+
+d:C_V2 rdf:type owl:NamedIndividual , :ProductionConfirmation ;
+    rdfs:label "Conferma 2 – ordine gruppo valvola 1"@it , "Confirmation 2 – valve assembly order 1"@en ;
+    :hasConfirmationDate "2026-11-24T15:00:00"^^xsd:dateTime ;
+    :isPerformedBy d:Operator_Luca ;
+    :hasGoodQuantity "5.0"^^xsd:decimal ;
+    :consumesBatch d:Batch_321 ;
+    :consumesBatch d:Batch_456 .
+
+d:C_V3 rdf:type owl:NamedIndividual , :ProductionConfirmation ;
+    rdfs:label "Conferma 3 – ordine gruppo valvola 1"@it , "Confirmation 3 – valve assembly order 1"@en ;
+    :hasConfirmationDate "2026-11-24T18:00:00"^^xsd:dateTime ;
+    :isPerformedBy d:Operator_Aldo ;
+    :hasScrapQuantity "2.0"^^xsd:decimal ;
+    :hasScrapReason :DamagedWhileMoving ;
+    :hasCriticalitySeverity :Severe ;
+    :hasCriticalityReason :MachineDowntime .

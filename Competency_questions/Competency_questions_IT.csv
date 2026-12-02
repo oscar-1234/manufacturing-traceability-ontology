@@ -1,0 +1,145 @@
+﻿"ID domanda";"Domanda";"Percorso nel modello";"Query SPARQL"
+"1";"Quale fornitore ha fornito uno specifico lotto (L) di materia prima?";"Entrata merci → hasBatch → L; entrata merci → hasSupplier";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?fornitore ?etichetta WHERE { ?gr a :GoodsReceipt; :hasBatch d:SBatch_AL_A01; :hasSupplier ?fornitore. OPTIONAL {?fornitore rdfs:label ?etichetta. FILTER(LANG(?etichetta)=""it"")} }"
+"2";"Quando è stata fatta l’entrata merci di uno specifico lotto (L) di materia prima?";"Entrata merci → hasBatch → L; entrata merci → goodsReceiptDate";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?entrataMerci ?dataEntrata WHERE { ?entrataMerci a :GoodsReceipt; :hasBatch d:SBatch_AL_A01; :goodsReceiptDate ?dataEntrata. }"
+"3";"Quali lotti sono stati consumati direttamente nelle conferme dell’ordine che ha prodotto uno specifico lotto (L)?";"L ← producesBatch ← ordine → hasConfirmation → consumesBatch; un solo livello di consumo";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?lottoConsumato ?etichetta WHERE { ?ordine a :ProductionOrder; :producesBatch d:Batch_900; :hasConfirmation/:consumesBatch ?lottoConsumato. OPTIONAL {?lottoConsumato rdfs:label ?etichetta. FILTER(LANG(?etichetta)=""it"")} }"
+"4";"Quali lotti di produzione, a qualsiasi livello della genealogia, hanno utilizzato direttamente o indirettamente uno specifico lotto (L)?";"L → (^consumesBatch / ^hasConfirmation / producesBatch)+ → lotto successivo";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?lotto ?etichetta ?materiale WHERE { d:SBatch_AL_A01 (^:consumesBatch/^:hasConfirmation/:producesBatch)+ ?lotto. ?lotto :isBatchOf ?materiale. OPTIONAL {?lotto rdfs:label ?etichetta. FILTER(LANG(?etichetta)=""it"")} }"
+"5";"Quali lotti di materia prima, con relativo materiale, fornitore e data di entrata merci, sono stati utilizzati direttamente o indirettamente per produrre uno specifico lotto (L)?";"L → (^producesBatch / hasConfirmation / consumesBatch)+ → lotto di materia prima; entrata merci → hasBatch → lotto di materia prima, hasSupplier, goodsReceiptDate";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?lottoMP ?materiale ?fornitore ?dataEntrata WHERE { d:Batch_900 (^:producesBatch/:hasConfirmation/:consumesBatch)+ ?lottoMP. ?lottoMP a :SupplierBatch; :isBatchOf ?materiale. ?gr a :GoodsReceipt; :hasBatch ?lottoMP; :hasSupplier ?fornitore; :goodsReceiptDate ?dataEntrata. }"
+"6";"Quali operatori hanno registrato conferme sull’ordine che ha prodotto uno specifico lotto (L)?";"L ← producesBatch ← ordine → hasConfirmation → isPerformedBy";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?operatore ?nome WHERE { ?ordine :producesBatch d:Batch_900; :hasConfirmation/:isPerformedBy ?operatore. OPTIONAL {?operatore rdfs:label ?nome. FILTER(LANG(?nome)=""it"")} }"
+"7";"Quali operatori hanno registrato conferme in una specifica giornata (G) su ordini di uno specifico reparto (D)?";"D → hasWorkCenter ← isExecutedIn ← operazione ← hasOperation ← ciclo ← hasRouting ← ordine → hasConfirmation → hasConfirmationDate, isPerformedBy";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?operatore WHERE { d:Dept_FinishingTesting :hasWorkCenter ?wc. ?op :isExecutedIn ?wc. ?routing :hasOperation ?op. ?ordine :hasRouting ?routing; :hasConfirmation ?conf. ?conf :hasConfirmationDate ?data; :isPerformedBy ?operatore. FILTER(?data >= ""2026-11-24T00:00:00""^^xsd:dateTime && ?data < ""2026-11-25T00:00:00""^^xsd:dateTime) }"
+"8";"Quali lotti hanno avuto conferme di produzione in una specifica giornata (G)?";"hasConfirmationDate ← conferma ← hasConfirmation ← ordine → producesBatch";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?lotto WHERE { ?ordine :hasConfirmation ?conf; :producesBatch ?lotto. ?conf :hasConfirmationDate ?data. FILTER(?data >= ""2026-11-24T00:00:00""^^xsd:dateTime && ?data < ""2026-11-25T00:00:00""^^xsd:dateTime) }"
+"9";"In quali date è stato prodotto uno specifico lotto (L)?";"L ← producesBatch ← ordine → hasStartDate, hasFinishDate; ordine → hasConfirmation → hasConfirmationDate";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?dataInizio ?dataFine ?dataConferma WHERE { ?ordine :producesBatch d:Batch_900. OPTIONAL {?ordine :hasStartDate ?dataInizio} OPTIONAL {?ordine :hasFinishDate ?dataFine} OPTIONAL {?ordine :hasConfirmation/:hasConfirmationDate ?dataConferma} } ORDER BY ?dataConferma"
+"10";"Quanti sono i pezzi buoni di uno specifico ordine di produzione (O)?";"O → hasConfirmation → hasGoodQuantity; somma nell’unità di misura base del materiale";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?ordine (SUM(?q) AS ?totale) ?unita WHERE { BIND(d:PO_VALVE_1 AS ?ordine) ?ordine :hasConfirmation/:hasGoodQuantity ?q; :producesMaterial/:hasBaseUnit ?unita. } GROUP BY ?ordine ?unita"
+"11";"Quanti sono i pezzi di scarto e qual è il motivo di scarto di uno specifico lotto (L)?";"L ← producesBatch ← ordine → hasConfirmation → hasScrapQuantity, hasScrapReason";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?motivo (SUM(?q) AS ?totaleScarto) WHERE { ?ordine :producesBatch d:Batch_900; :hasConfirmation ?conf. ?conf :hasScrapQuantity ?q; :hasScrapReason ?motivo. } GROUP BY ?motivo"
+"12";"Qual è lo stato di lavorazione di uno specifico ordine di produzione (O)?";"O → hasStatus";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?stato ?etichetta WHERE { d:PO_VALVE_1 :hasStatus ?stato. OPTIONAL {?stato rdfs:label ?etichetta. FILTER(LANG(?etichetta)=""it"")} }"
+"13";"Quali criticità, con gravità e motivo, sono emerse durante la produzione di uno specifico lotto (L)?";"L ← producesBatch ← ordine → hasConfirmation → hasCriticalitySeverity, hasCriticalityReason";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?conf ?gravita ?motivo WHERE { ?ordine :producesBatch d:Batch_900; :hasConfirmation ?conf. ?conf :hasCriticalitySeverity ?gravita; :hasCriticalityReason ?motivo. }"
+"14";"Qual è la distinta base di uno specifico materiale (M)?";"M → hasMasterBillOfMaterial → hasComponent";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?bom ?componente WHERE { d:FG_ValveAssembly :hasMasterBillOfMaterial ?bom. ?bom :hasComponent ?componente. }"
+"15";"Quali sono le materie prime necessarie per la produzione di uno specifico materiale (M), considerando tutti i livelli di distinta?";"M → (hasMasterBillOfMaterial / hasComponent)+; filtro sui risultati di tipo RawMaterial";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?materiaPrima WHERE { d:FG_ValveAssembly (:hasMasterBillOfMaterial/:hasComponent)+ ?materiaPrima. ?materiaPrima a :RawMaterial. }"
+"16";"Qual è il ciclo di lavoro, comprese operazioni e centri di lavoro, di uno specifico materiale (M)?";"M → hasMasterRouting → hasOperation → isExecutedIn";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?routing ?operazione ?centro WHERE { d:FG_ValveAssembly :hasMasterRouting ?routing. ?routing :hasOperation ?operazione. ?operazione :isExecutedIn ?centro. }"
+"17";"Qual è la documentazione tecnica legata a uno specifico ciclo di lavoro (C)?";"C → hasDocument";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?documento WHERE { d:RT_Valve_Master :hasDocument ?documento. }"
+"18";"Quale documentazione tecnica è legata alla produzione di uno specifico materiale (M)?";"M → hasMasterRouting → hasDocument";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?documento WHERE { d:FG_ValveAssembly :hasMasterRouting/:hasDocument ?documento. }"
+"19";"Quali attrezzature sono necessarie per la produzione di uno specifico materiale (M)?";"M → hasMasterRouting → hasOperation → isExecutedIn → requires";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?attrezzatura WHERE { d:FG_ValveAssembly :hasMasterRouting/:hasOperation/:isExecutedIn/:requires ?attrezzatura. }"
+"20";"Quali macchinari afferiscono a un reparto (D)?";"D → hasWorkCenter → hasMachine";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?macchinario WHERE { d:Dept_Machining :hasWorkCenter/:hasMachine ?macchinario. }"
+"21";"In quale centro di lavoro, reparto e stabilimento si trova uno specifico macchinario (X)?";"X ← hasMachine ← hasWorkCenter ← hasDepartment";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?centro ?reparto ?stabilimento WHERE { ?centro :hasMachine d:M_MillingMachine. ?reparto :hasWorkCenter ?centro. ?stabilimento :hasDepartment ?reparto. }"
+"22";"Qual è il livello di automazione di uno specifico macchinario (X)?";"X → hasAutomationLevel";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?livello WHERE { d:M_MillingMachine :hasAutomationLevel ?livello. }"
+"23";"Quali macchinari sono potenzialmente coinvolti nella produzione di uno specifico ordine (O)?";"O → hasRouting → hasOperation → isExecutedIn → hasMachine";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?macchinario WHERE { d:PO_VALVE_1 :hasRouting/:hasOperation/:isExecutedIn/:hasMachine ?macchinario. }"
+"24";"Quali reparti sono coinvolti nella produzione di uno specifico lotto (L)?";"L ← producesBatch ← ordine → hasRouting → hasOperation → isExecutedIn ← hasWorkCenter";"PREFIX : <https://example.org/production-traceability/>
+PREFIX d: <https://example.org/production-traceability/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?reparto WHERE { ?ordine :producesBatch d:Batch_900; :hasRouting/:hasOperation/:isExecutedIn ?centro. ?reparto :hasWorkCenter ?centro. }"

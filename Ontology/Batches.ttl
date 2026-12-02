@@ -1,0 +1,881 @@
+@prefix : <https://example.org/production-traceability/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <https://example.org/production-traceability/> .
+
+<https://example.org/production-traceability> rdf:type owl:Ontology ;
+                                               dcterms:creator "Oscar" ;
+                                               dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+                                               rdfs:comment "Traceability of batches and production in a manufacturing department: a case study using fictitious data"@en ,
+                                                            "tracciabilità di lotti e produzione di un reparto produttivo, caso di studio con dati fittizi"@it ;
+                                               rdfs:label "production traceability"@en ,
+                                                          "tracciabilità della produzione"@it ;
+                                               owl:versionInfo 1.0 .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://purl.org/dc/terms/creator
+dcterms:creator rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/license
+dcterms:license rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  https://example.org/production-traceability/consumesBatch
+:consumesBatch rdf:type owl:ObjectProperty ;
+               rdfs:domain :ProductionConfirmation ;
+               rdfs:range :Batch ;
+               rdfs:label "consumes batch"@en ,
+                          "lotto consumato"@it .
+
+
+###  https://example.org/production-traceability/hasAutomationLevel
+:hasAutomationLevel rdf:type owl:ObjectProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain :Machine ;
+                    rdfs:range :AutomationLevel ;
+                    rdfs:label "ha livello di automazione"@it ,
+                               "has automation level"@en .
+
+
+###  https://example.org/production-traceability/hasBaseUnit
+:hasBaseUnit rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain :Material ;
+             rdfs:range :UnitOfMeasure ;
+             rdfs:label "ha unità di misura base"@it ,
+                        "has base unit"@en .
+
+
+###  https://example.org/production-traceability/hasBatch
+:hasBatch rdf:type owl:ObjectProperty ,
+                   owl:FunctionalProperty ;
+          rdfs:domain :GoodsReceipt ;
+          rdfs:range :SupplierBatch ;
+          rdfs:label "ha lotto"@it ,
+                     "has batch"@en .
+
+
+###  https://example.org/production-traceability/hasBillOfMaterial
+:hasBillOfMaterial rdf:type owl:ObjectProperty ,
+                            owl:FunctionalProperty ;
+                   rdfs:domain :ProductionOrder ;
+                   rdfs:range :BillOfMaterial ;
+                   rdfs:label "ha distinta base"@it ,
+                              "has bill of material"@en .
+
+
+###  https://example.org/production-traceability/hasComponent
+:hasComponent rdf:type owl:ObjectProperty ;
+              rdfs:domain :BillOfMaterial ;
+              rdfs:range :Material ;
+              rdfs:label "ha il componente"@it ,
+                         "has component"@en .
+
+
+###  https://example.org/production-traceability/hasConfirmation
+:hasConfirmation rdf:type owl:ObjectProperty ,
+                          owl:InverseFunctionalProperty ;
+                 rdfs:domain :ProductionOrder ;
+                 rdfs:range :ProductionConfirmation ;
+                 rdfs:label "ha conferma"@it ,
+                            "has confirmation"@en .
+
+
+###  https://example.org/production-traceability/hasCriticalityReason
+:hasCriticalityReason rdf:type owl:ObjectProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain :ProductionConfirmation ;
+                      rdfs:range :CriticalityReason ;
+                      rdfs:comment "una criticità per conferma"@it ;
+                      rdfs:label "ha motivo di criticità"@it ,
+                                 "has criticality reason"@en .
+
+
+###  https://example.org/production-traceability/hasCriticalitySeverity
+:hasCriticalitySeverity rdf:type owl:ObjectProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain :ProductionConfirmation ;
+                        rdfs:range :CriticalitySeverity ;
+                        rdfs:label "ha livello di severità"@it ,
+                                   "has criticality severity"@en .
+
+
+###  https://example.org/production-traceability/hasDepartment
+:hasDepartment rdf:type owl:ObjectProperty ,
+                        owl:InverseFunctionalProperty ;
+               rdfs:domain :Plant ;
+               rdfs:range :Department ;
+               rdfs:label "ha reparto"@it ,
+                          "has department"@en .
+
+
+###  https://example.org/production-traceability/hasDocument
+:hasDocument rdf:type owl:ObjectProperty ;
+             rdfs:domain :Routing ;
+             rdfs:range :TechnicalDocument ;
+             rdfs:label "ha documento"@it ,
+                        "has document"@en .
+
+
+###  https://example.org/production-traceability/hasMachine
+:hasMachine rdf:type owl:ObjectProperty ,
+                     owl:InverseFunctionalProperty ;
+            rdfs:domain :WorkCenter ;
+            rdfs:range :Machine ;
+            rdfs:label "ha macchina"@it ,
+                       "has machine"@en .
+
+
+###  https://example.org/production-traceability/hasMasterBillOfMaterial
+:hasMasterBillOfMaterial rdf:type owl:ObjectProperty ,
+                                  owl:FunctionalProperty ;
+                         rdfs:domain :Material ;
+                         rdfs:range :BillOfMaterial ;
+                         rdfs:label "ha una distinta base master"@it ,
+                                    "has master bill of material"@en .
+
+
+###  https://example.org/production-traceability/hasMasterRouting
+:hasMasterRouting rdf:type owl:ObjectProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain :Material ;
+                  rdfs:range :Routing ;
+                  rdfs:label "ha ciclo master"@it ,
+                             "has master routing"@en .
+
+
+###  https://example.org/production-traceability/hasMaterial
+:hasMaterial rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain :GoodsReceipt ;
+             rdfs:range :RawMaterial ;
+             rdfs:comment "assumiamo che ogni entrata merci abbia un solo materiale"@it ;
+             rdfs:label "ha il materiale"@it ,
+                        "has material"@en .
+
+
+###  https://example.org/production-traceability/hasOperation
+:hasOperation rdf:type owl:ObjectProperty ;
+              rdfs:domain :Routing ;
+              rdfs:range :RoutingOperation ;
+              rdfs:label "ha operazione"@it ,
+                         "has operation"@en .
+
+
+###  https://example.org/production-traceability/hasProductCategory
+:hasProductCategory rdf:type owl:ObjectProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain :Material ;
+                    rdfs:range :ProductCategory ;
+                    rdfs:label "ha categoria prodotto"@it ,
+                               "has product category"@en .
+
+
+###  https://example.org/production-traceability/hasRouting
+:hasRouting rdf:type owl:ObjectProperty ,
+                     owl:FunctionalProperty ;
+            rdfs:domain :ProductionOrder ;
+            rdfs:range :Routing ;
+            rdfs:comment "un ordine appartiene a un solo reparto"@it ;
+            rdfs:label "ha il ciclo"@it ,
+                       "has routing"@en .
+
+
+###  https://example.org/production-traceability/hasScrapReason
+:hasScrapReason rdf:type owl:ObjectProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain :ProductionConfirmation ;
+                rdfs:range :ScrapReason ;
+                rdfs:comment "due difetti nello stesso lotto richiedono due versamenti distinti" ;
+                rdfs:label "ha motivo di scarto"@it ,
+                           "has scrap reason"@en .
+
+
+###  https://example.org/production-traceability/hasStatus
+:hasStatus rdf:type owl:ObjectProperty ,
+                    owl:FunctionalProperty ;
+           rdfs:domain :ProductionOrder ;
+           rdfs:range :ProductionOrderStatus ;
+           rdfs:label "ha stato"@it ,
+                      "has status"@en .
+
+
+###  https://example.org/production-traceability/hasSupplier
+:hasSupplier rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain :GoodsReceipt ;
+             rdfs:range :Supplier ;
+             rdfs:label "ha fornitore"@it ,
+                        "has supplier"@en .
+
+
+###  https://example.org/production-traceability/hasWorkCenter
+:hasWorkCenter rdf:type owl:ObjectProperty ,
+                        owl:InverseFunctionalProperty ;
+               rdfs:domain :Department ;
+               rdfs:range :WorkCenter ;
+               rdfs:label "ha un centro di lavoro"@it ,
+                          "has work center"@en .
+
+
+###  https://example.org/production-traceability/isBatchOf
+:isBatchOf rdf:type owl:ObjectProperty ,
+                    owl:FunctionalProperty ;
+           rdfs:domain :Batch ;
+           rdfs:range :Material ;
+           rdfs:label "is batch of"@en ,
+                      "è lotto interno di"@it .
+
+
+###  https://example.org/production-traceability/isDerivedFrom
+:isDerivedFrom rdf:type owl:ObjectProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:comment """la uso per collegare sia la distinta che il ciclo.
+
+Esempio con bom:
+per il materiale PF001
+:PF001 :hasMasterBillOfMaterial :BOM_Master_001 .
+
+per l'ordine PO100
+:PO100 :hasBillOfMaterial :BOM_PO100 .
+:BOM_PO100 :isDerivedFrom :BOM_Master_001 ."""@it ;
+               rdfs:label "deriva da"@it ,
+                          "is derived from"@en .
+
+
+###  https://example.org/production-traceability/isExecutedIn
+:isExecutedIn rdf:type owl:ObjectProperty ,
+                       owl:FunctionalProperty ;
+              rdfs:domain :RoutingOperation ;
+              rdfs:range :WorkCenter ;
+              rdfs:label "is executed in"@en ,
+                         "è eseguito su"@it .
+
+
+###  https://example.org/production-traceability/isPerformedBy
+:isPerformedBy rdf:type owl:ObjectProperty ;
+               rdfs:domain :ProductionConfirmation ;
+               rdfs:range :Operator ;
+               rdfs:label "eseguito da"@it ,
+                          "is performed by"@en .
+
+
+###  https://example.org/production-traceability/producesBatch
+:producesBatch rdf:type owl:ObjectProperty ,
+                        owl:FunctionalProperty ,
+                        owl:InverseFunctionalProperty ;
+               rdfs:domain :ProductionOrder ;
+               rdfs:range :ProductionBatch ;
+               rdfs:comment "semplificazione deliberata: un ordine, un lotto"@it ;
+               rdfs:label "produce un lotto"@it ,
+                          "produces batch"@en .
+
+
+###  https://example.org/production-traceability/producesMaterial
+:producesMaterial rdf:type owl:ObjectProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain :ProductionOrder ;
+                  rdfs:range [ rdf:type owl:Class ;
+                               owl:unionOf ( :FinishedProduct
+                                             :SemifinishedProduct
+                                           )
+                             ] ;
+                  rdfs:label "produce il materiale"@it ,
+                             "produces material"@en .
+
+
+###  https://example.org/production-traceability/requires
+:requires rdf:type owl:ObjectProperty ;
+          rdfs:domain :WorkCenter ;
+          rdfs:range :Equipment ;
+          rdfs:label "requires"@en ,
+                     "richiede"@it .
+
+
+###  https://example.org/production-traceability/supplies
+:supplies rdf:type owl:ObjectProperty ;
+          rdfs:domain :Supplier ;
+          rdfs:range [ rdf:type owl:Class ;
+                       owl:unionOf ( :Machine
+                                     :RawMaterial
+                                   )
+                     ] ;
+          rdfs:label "fornisce"@it ,
+                     "supplies"@en .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  https://example.org/production-traceability/goodsReceiptDate
+:goodsReceiptDate rdf:type owl:DatatypeProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain :GoodsReceipt ;
+                  rdfs:range xsd:dateTime ;
+                  rdfs:label "data entrata merce"@it ,
+                             "goods recepit date"@en .
+
+
+###  https://example.org/production-traceability/goodsReceiptQuantity
+:goodsReceiptQuantity rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain :GoodsReceipt ;
+                      rdfs:range xsd:decimal ;
+                      rdfs:label "goods receipt quantity"@en ,
+                                 "quantità entrata merci"@it .
+
+
+###  https://example.org/production-traceability/hasConfirmationDate
+:hasConfirmationDate rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain :ProductionConfirmation ;
+                     rdfs:range xsd:dateTime ;
+                     rdfs:label "ha data di conferma"@it ,
+                                "has confirmation date"@en .
+
+
+###  https://example.org/production-traceability/hasFinishDate
+:hasFinishDate rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain :ProductionOrder ;
+               rdfs:range xsd:dateTime ;
+               rdfs:label "ha data fine cardine"@it ,
+                          "has finish date"@en .
+
+
+###  https://example.org/production-traceability/hasGoodQuantity
+:hasGoodQuantity rdf:type owl:DatatypeProperty ,
+                          owl:FunctionalProperty ;
+                 rdfs:domain :ProductionConfirmation ;
+                 rdfs:range xsd:decimal ;
+                 rdfs:comment "espresse nell'unità base del materiale" ;
+                 rdfs:label "ha quantità \"buone\""@it ,
+                            "has good quantity"@en .
+
+
+###  https://example.org/production-traceability/hasScrapQuantity
+:hasScrapQuantity rdf:type owl:DatatypeProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain :ProductionConfirmation ;
+                  rdfs:range xsd:decimal ;
+                  rdfs:comment "espresse nell'unità base del materiale" ;
+                  rdfs:label "ha quantità scarto"@it ,
+                             "has scrap quantity"@en .
+
+
+###  https://example.org/production-traceability/hasStartDate
+:hasStartDate rdf:type owl:DatatypeProperty ,
+                       owl:FunctionalProperty ;
+              rdfs:domain :ProductionOrder ;
+              rdfs:range xsd:dateTime ;
+              rdfs:label "ha data inizio cardine"@it ,
+                         "has start date"@en .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  https://example.org/production-traceability/AutomationLevel
+:AutomationLevel rdf:type owl:Class ;
+                 rdfs:comment "a closed list of machine automation levels (automatic, semi-automatic, manual)"@en ,
+                              "elenco chiuso dei livelli di automazione di un macchinario (automatico, semiautomatico, manuale)"@it ;
+                 rdfs:label "automation level"@en ,
+                            "livello di automazione"@it .
+
+
+###  https://example.org/production-traceability/Batch
+:Batch rdf:type owl:Class ;
+       rdfs:comment "a quantity of a material produced or received together and tracked by an identifier. A batch always belongs to exactly one material"@en ,
+                    "quantità di un materiale prodotta o ricevuta insieme e tracciata da un identificativo. È sempre lotto di un solo materiale."@it ;
+       rdfs:label "batch"@en ,
+                  "lotto"@it .
+
+
+###  https://example.org/production-traceability/BillOfMaterial
+:BillOfMaterial rdf:type owl:Class ;
+                rdfs:comment "a list of component materials required to produce a material. It exists as both a master version and an execution version; quantities are not modeled"@en ,
+                             "elenco dei materiali componenti necessari a produrre un materiale. Esiste in versione master ed esecutiva; le quantità non sono modellate"@it ;
+                rdfs:label "bill of material"@en ,
+                           "distinta base"@it .
+
+
+###  https://example.org/production-traceability/CriticalityReason
+:CriticalityReason rdf:type owl:Class ;
+                   rdfs:comment "an open list of reasons for a criticality reported in a production confirmation, such as machine downtime or overheating"@en ,
+                                "elenco aperto dei motivi di una criticità segnalata su una conferma (ad esempio fermo macchina, surriscaldamento)"@it ;
+                   rdfs:label "criticality reason"@en ,
+                              "motivo di criticità"@it .
+
+
+###  https://example.org/production-traceability/CriticalitySeverity
+:CriticalitySeverity rdf:type owl:Class ;
+                     rdfs:comment "a closed list of criticality severity levels (low, medium, severe)"@en ,
+                                  "elenco chiuso dei livelli di gravità di una criticità (bassa, media, severa)"@it ;
+                     rdfs:label "criticality severity"@en ,
+                                "severità della criticità"@it .
+
+
+###  https://example.org/production-traceability/Department
+:Department rdf:type owl:Class ;
+            rdfs:comment "an organizational area within a plant that groups work centers. A production order belongs to exactly one department"@en ,
+                         "area organizzativa di uno stabilimento che raggruppa centri di lavoro. Un ordine di produzione afferisce a un solo reparto"@it ;
+            rdfs:label "department"@en ,
+                       "reparto"@it .
+
+
+###  https://example.org/production-traceability/Equipment
+:Equipment rdf:type owl:Class ;
+           rdfs:comment "attrezzatura (ad esempio utensili o stampi) richiesta da un centro di lavoro per eseguire le sue operazioni"@it ,
+                        "equipment, such as tools or molds, required by a work center to perform its operations"@en ;
+           rdfs:label "attrezzatura"@it ,
+                      "equipment"@en .
+
+
+###  https://example.org/production-traceability/FinishedProduct
+:FinishedProduct rdf:type owl:Class ;
+                 rdfs:subClassOf :Material ;
+                 rdfs:comment "a material produced internally and intended for sale"@en ,
+                              "materiale prodotto internamente e destinato alla vendita"@it ;
+                 rdfs:label "finished product"@en ,
+                            "prodotto finito"@it .
+
+
+###  https://example.org/production-traceability/GoodsReceipt
+:GoodsReceipt rdf:type owl:Class ;
+              rdfs:comment "a record of the receipt of a raw material from a supplier, including material, batch, quantity, and date"@en ,
+                           "registrazione dell'arrivo di una materia prima da un fornitore, con materiale, lotto, quantità e data"@it ;
+              rdfs:label "entrata merci"@it ,
+                         "goods recepit"@en .
+
+
+###  https://example.org/production-traceability/Machine
+:Machine rdf:type owl:Class ;
+         rdfs:comment "a physical machine installed in a work center. It has an automation level and may be supplied by a supplier"@en ,
+                      "macchina fisica installata in un centro di lavoro. Ha un livello di automazione e può essere fornita da un fornitore"@it ;
+         rdfs:label "macchinario"@it ,
+                    "machine"@en .
+
+
+###  https://example.org/production-traceability/MachineSupplier
+:MachineSupplier rdf:type owl:Class ;
+                 owl:equivalentClass [ owl:intersectionOf ( :Supplier
+                                                            [ rdf:type owl:Restriction ;
+                                                              owl:onProperty :supplies ;
+                                                              owl:someValuesFrom :Machine
+                                                            ]
+                                                          ) ;
+                                       rdf:type owl:Class
+                                     ] ;
+                 rdfs:subClassOf :Supplier ;
+                 rdfs:comment "a supplier that supplies at least one machine. This class is inferred by the reasoner; the same supplier may also belong to the MaterialSupplier class"@en ,
+                              "fornitore che fornisce almeno un macchinario. Classe dedotta dal reasoner: lo stesso fornitore può appartenere anche a MaterialSupplier"@it ;
+                 rdfs:label "fornitore di macchinari"@it ,
+                            "machine supplier"@en .
+
+
+###  https://example.org/production-traceability/Material
+:Material rdf:type owl:Class ;
+          rdfs:comment "a material master record (material code), distinct from its physical batches. It has a base unit of measure and a product category, and may have a master bill of material and a master routing"@en ,
+                       "articolo di anagrafica (codice materiale), distinto dai suoi lotti fisici. Ha un'unità di misura base e una categoria, e può avere distinta base e ciclo di lavoro master"@it ;
+          rdfs:label "material"@en ,
+                     "materiale"@it .
+
+
+###  https://example.org/production-traceability/MaterialSupplier
+:MaterialSupplier rdf:type owl:Class ;
+                  owl:equivalentClass [ owl:intersectionOf ( :Supplier
+                                                             [ rdf:type owl:Restriction ;
+                                                               owl:onProperty :supplies ;
+                                                               owl:someValuesFrom :RawMaterial
+                                                             ]
+                                                           ) ;
+                                        rdf:type owl:Class
+                                      ] ;
+                  rdfs:subClassOf :Supplier ;
+                  rdfs:comment "a supplier that supplies at least one raw material. This class is inferred by the reasoner; the same supplier may also belong to the MachineSupplier class"@en ,
+                               "fornitore che fornisce almeno una materia prima. Classe dedotta dal reasoner: lo stesso fornitore può appartenere anche a MachineSupplier."@it ;
+                  rdfs:label "fornitore di materiale"@it ,
+                             "material supplier"@en .
+
+
+###  https://example.org/production-traceability/Operator
+:Operator rdf:type owl:Class ;
+          rdfs:comment "a person who records production confirmations for production orders"@en ,
+                       "persona che registra le conferme di produzione sugli ordini"@it ;
+          rdfs:label "operator"@en ,
+                     "operatore"@it .
+
+
+###  https://example.org/production-traceability/Plant
+:Plant rdf:type owl:Class ;
+       rdfs:comment "a production site that groups departments"@en ,
+                    "sito produttivo (che raggruppa i reparti)"@it ;
+       rdfs:label "Divisione"@it ,
+                  "Plant"@en .
+
+
+###  https://example.org/production-traceability/ProductCategory
+:ProductCategory rdf:type owl:Class ;
+                 rdfs:comment "an open list of product categories for materials, such as metal, plastic, and electronics"@en ,
+                              "elenco aperto di categorie merceologiche dei materiali (ad esempio metallo, plastica, elettronica)"@it ;
+                 rdfs:label "categoria prodotto"@it ,
+                            "product category"@en .
+
+
+###  https://example.org/production-traceability/ProductionBatch
+:ProductionBatch rdf:type owl:Class ;
+                 rdfs:subClassOf :Batch ,
+                                 [ rdf:type owl:Restriction ;
+                                   owl:onProperty :isBatchOf ;
+                                   owl:allValuesFrom [ rdf:type owl:Class ;
+                                                       owl:unionOf ( :FinishedProduct
+                                                                     :SemifinishedProduct
+                                                                   )
+                                                     ]
+                                 ] ;
+                 owl:disjointWith :SupplierBatch ;
+                 rdfs:comment "a batch of a semifinished or finished product generated by a production order, with one batch per order"@en ,
+                              "lotto di semilavorato o prodotto finito generato da un ordine di produzione (un ordine, un lotto)"@it ;
+                 rdfs:label "internal production batch"@en ,
+                            "lotto di produzione interna"@it .
+
+
+###  https://example.org/production-traceability/ProductionConfirmation
+:ProductionConfirmation rdf:type owl:Class ;
+                        rdfs:comment "a confirmation recorded against a production order, including good or scrap quantity, date, operator, optional scrap reason or criticality, and consumed batches. A production order may have multiple confirmations"@en ,
+                                     "versamento registrato su un ordine, con quantità buona o di scarto, data, operatore, eventuale motivo di scarto o criticità e lotti consumati. Un ordine può avere più conferme"@it ;
+                        rdfs:label "conferma di produzione"@it ,
+                                   "production confirmation"@en .
+
+
+###  https://example.org/production-traceability/ProductionOrder
+:ProductionOrder rdf:type owl:Class ;
+                 rdfs:comment """an order that authorizes the production of a material, either a semifinished or finished product, and generates a batch. It has a status, an execution routing, and an execution bill of material, and receives production confirmations.
+
+Lightweight model: the bill of material and routing exist at two levels using the same class. The master version is associated with the Material (`hasMasterBillOfMaterial`, `hasMasterRouting`); the execution version is associated with the ProductionOrder (`hasBillOfMaterial`, `hasRouting`) and is derived from the master version (`isDerivedFrom`). Material consumption is recorded by batch on the ProductionConfirmation (`consumesBatch`), without quantities. Bill of material quantities are not modeled."""@en ,
+                              """ordine che dispone la produzione di un materiale (semilavorato o finito) e ne genera un lotto. Ha uno stato, un ciclo di lavoro e una distinta base esecutivi, e riceve le conferme di produzione.
+
+Modello leggero: distinta base e ciclo di lavoro esistono a due livelli con la stessa classe. La versione master è collegata al Materiale (hasMasterBillOfMaterial, hasMasterRouting); quella esecutiva è collegata all'ordine (hasBillOfMaterial, hasRouting) ed è derivata dalla master (isDerivedFrom). I consumi sono registrati per lotto sulla conferma (consumesBatch), senza quantità. Le quantità di distinta non sono modellate."""@it ;
+                 rdfs:label "ordine di produzione"@it ,
+                            "production order"@en .
+
+
+###  https://example.org/production-traceability/ProductionOrderStatus
+:ProductionOrderStatus rdf:type owl:Class ;
+                       rdfs:comment "a closed list of production order statuses (open, work in progress, completed, closed). A production order has exactly one status"@en ,
+                                    "elenco chiuso degli stati di un ordine (aperto, in lavorazione, completato, chiuso). Un ordine ha un solo stato"@it ;
+                       rdfs:label "production order status"@en ,
+                                  "stato ordine di produzione"@it .
+
+
+###  https://example.org/production-traceability/RawMaterial
+:RawMaterial rdf:type owl:Class ;
+             rdfs:subClassOf :Material ;
+             rdfs:comment "a material purchased from a supplier and used as a component in production"@en ,
+                          "materiale acquistato da un fornitore e usato come componente in produzione"@it ;
+             rdfs:label "materia prima"@it ,
+                        "raw material"@en .
+
+
+###  https://example.org/production-traceability/Routing
+:Routing rdf:type owl:Class ;
+         rdfs:comment "insieme delle operazioni necessarie a produrre un materiale. Esiste in versione master (sul materiale) ed esecutiva (sull'ordine), derivata dalla master"@it ,
+                      "the set of operations required to produce a material. It exists as a master version associated with the material and as an execution version associated with the production order, derived from the master version"@en ;
+         rdfs:label "ciclo di lavoro"@it ,
+                    "routing"@en .
+
+
+###  https://example.org/production-traceability/RoutingOperation
+:RoutingOperation rdf:type owl:Class ;
+                  rdfs:comment "an individual operation within a routing, performed at a work center"@en ,
+                               "singola operazione di un ciclo di lavoro, eseguita in un centro di lavoro"@it ;
+                  rdfs:label "operazione del ciclo"@it ,
+                             "routing operation"@en .
+
+
+###  https://example.org/production-traceability/ScrapReason
+:ScrapReason rdf:type owl:Class ;
+             rdfs:comment "an open list of reasons why a quantity was scrapped"@en ,
+                          "elenco aperto dei motivi per cui una quantità è stata scartata"@it ;
+             rdfs:label "motivo dello scarto"@it ,
+                        "scrap reason"@en .
+
+
+###  https://example.org/production-traceability/SemifinishedProduct
+:SemifinishedProduct rdf:type owl:Class ;
+                     rdfs:subClassOf :Material ;
+                     rdfs:comment "a material produced internally and used as a component of other materials"@en ,
+                                  "materiale prodotto internamente e usato come componente di altri materiali"@it ;
+                     rdfs:label "semifinished product"@en ,
+                                "semilavorato"@it .
+
+
+###  https://example.org/production-traceability/Supplier
+:Supplier rdf:type owl:Class ;
+          rdfs:comment "an external company that supplies raw materials or machines"@en ,
+                       "azienda esterna che fornisce materie prime o macchinari"@it ;
+          rdfs:label "fornitore"@it ,
+                     "supplier"@en .
+
+
+###  https://example.org/production-traceability/SupplierBatch
+:SupplierBatch rdf:type owl:Class ;
+               rdfs:subClassOf :Batch ,
+                               [ rdf:type owl:Restriction ;
+                                 owl:onProperty :isBatchOf ;
+                                 owl:allValuesFrom :RawMaterial
+                               ] ;
+               rdfs:comment "a batch of raw material received from a supplier through a goods receipt"@en ,
+                            "lotto di materia prima ricevuto da un fornitore tramite un'entrata merci"@it ;
+               rdfs:label "lotto fornitore"@it ,
+                          "supplier batch"@en .
+
+
+###  https://example.org/production-traceability/TechnicalDocument
+:TechnicalDocument rdf:type owl:Class ;
+                   rdfs:comment "a technical document, such as a drawing or work instruction, associated with a routing"@en ,
+                                "documento tecnico (ad esempio disegno o istruzione) collegato a un ciclo di lavoro"@it ;
+                   rdfs:label "documentazione tecnica"@it ,
+                              "technical document"@en .
+
+
+###  https://example.org/production-traceability/UnitOfMeasure
+:UnitOfMeasure rdf:type owl:Class ;
+               rdfs:comment "an open list of base units of measure for materials, such as pieces and kilograms"@en ,
+                            "elenco aperto delle unità di misura base dei materiali (ad esempio pezzi, chilogrammi)"@it ;
+               rdfs:label "unit of measure"@en ,
+                          "unità di misura"@it .
+
+
+###  https://example.org/production-traceability/WorkCenter
+:WorkCenter rdf:type owl:Class ;
+            rdfs:comment "a grouping of machines where routing operations are performed. It belongs to exactly one department"@en ,
+                         "raggruppamento di macchinari in cui si eseguono le operazioni dei cicli di lavoro. Appartiene a un solo reparto"@it ;
+            rdfs:label "centro di lavoro"@it ,
+                       "work center"@en .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  https://example.org/production-traceability#Eletronics
+:Eletronics rdf:type owl:NamedIndividual ,
+                     :ProductCategory ;
+            rdfs:label "electronics"@en ,
+                       "elettronica"@it .
+
+
+###  https://example.org/production-traceability#Metal
+:Metal rdf:type owl:NamedIndividual ,
+                :ProductCategory ;
+       rdfs:label "metal"@en ,
+                  "metallo"@it .
+
+
+###  https://example.org/production-traceability#Plastic
+:Plastic rdf:type owl:NamedIndividual ,
+                  :ProductCategory ;
+         rdfs:label "plastic"@en ,
+                    "plastica"@it .
+
+
+###  https://example.org/production-traceability/AssemblyError
+:AssemblyError rdf:type owl:NamedIndividual ,
+                        :ScrapReason ;
+               rdfs:label "assembly error"@en ,
+                          "errore di assemblaggio"@it .
+
+
+###  https://example.org/production-traceability/Automatic
+:Automatic rdf:type owl:NamedIndividual ,
+                    :AutomationLevel ;
+           rdfs:label "automatic"@en ,
+                      "automatico"@it .
+
+
+###  https://example.org/production-traceability/Closed
+:Closed rdf:type owl:NamedIndividual ,
+                 :ProductionOrderStatus ;
+        rdfs:label "Chiuso"@it ,
+                   "Closed"@en .
+
+
+###  https://example.org/production-traceability/Completed
+:Completed rdf:type owl:NamedIndividual ,
+                    :ProductionOrderStatus ;
+           rdfs:label "Completato"@it ,
+                      "Completed"@en .
+
+
+###  https://example.org/production-traceability/DamagedWhileMoving
+:DamagedWhileMoving rdf:type owl:NamedIndividual ,
+                             :ScrapReason ;
+                    rdfs:label "damaged while moving"@en ,
+                               "danneggiata durante lo spostamento"@it .
+
+
+###  https://example.org/production-traceability/Kilogram
+:Kilogram rdf:type owl:NamedIndividual ,
+                   :UnitOfMeasure ;
+          rdfs:label "chilogrammi"@it ,
+                     "kilogram"@en .
+
+
+###  https://example.org/production-traceability/Low
+:Low rdf:type owl:NamedIndividual ,
+              :CriticalitySeverity ;
+     rdfs:label "Bassa"@it ,
+                "Low"@en .
+
+
+###  https://example.org/production-traceability/MachineDowntime
+:MachineDowntime rdf:type owl:NamedIndividual ,
+                          :CriticalityReason ;
+                 rdfs:label "fermo macchina"@it ,
+                            "machine downtime"@en .
+
+
+###  https://example.org/production-traceability/MachineOverheats
+:MachineOverheats rdf:type owl:NamedIndividual ,
+                           :CriticalityReason ;
+                  rdfs:label "il macchinario si surriscalda"@it ,
+                             "machine overheats"@en .
+
+
+###  https://example.org/production-traceability/Manual
+:Manual rdf:type owl:NamedIndividual ,
+                 :AutomationLevel ;
+        rdfs:label "manual"@en ,
+                   "manuale"@it .
+
+
+###  https://example.org/production-traceability/Medium
+:Medium rdf:type owl:NamedIndividual ,
+                 :CriticalitySeverity ;
+        rdfs:label "Media"@it ,
+                   "Medium"@en .
+
+
+###  https://example.org/production-traceability/Open
+:Open rdf:type owl:NamedIndividual ,
+               :ProductionOrderStatus ;
+      rdfs:label "Aperto"@it ,
+                 "Open"@en .
+
+
+###  https://example.org/production-traceability/Piece
+:Piece rdf:type owl:NamedIndividual ,
+                :UnitOfMeasure ;
+       rdfs:label "pezzi"@it ,
+                  "piece"@en .
+
+
+###  https://example.org/production-traceability/SemiAutomatic
+:SemiAutomatic rdf:type owl:NamedIndividual ,
+                        :AutomationLevel ;
+               rdfs:label "semi automatic"@en ,
+                          "semi automatico"@it .
+
+
+###  https://example.org/production-traceability/SetupProblem
+:SetupProblem rdf:type owl:NamedIndividual ,
+                       :ScrapReason ;
+              rdfs:label "problema di setup"@it ,
+                         "setup problem"@en .
+
+
+###  https://example.org/production-traceability/Severe
+:Severe rdf:type owl:NamedIndividual ,
+                 :CriticalitySeverity ;
+        rdfs:label "Grave"@it ,
+                   "Severe"@en .
+
+
+###  https://example.org/production-traceability/WorkInProgress
+:WorkInProgress rdf:type owl:NamedIndividual ,
+                         :ProductionOrderStatus ;
+                rdfs:label "in corso"@it ,
+                           "work in progress"@en .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( :AutomationLevel
+                :Batch
+                :BillOfMaterial
+                :CriticalityReason
+                :CriticalitySeverity
+                :Department
+                :Equipment
+                :GoodsReceipt
+                :Machine
+                :Material
+                :Operator
+                :Plant
+                :ProductCategory
+                :ProductionConfirmation
+                :ProductionOrder
+                :ProductionOrderStatus
+                :Routing
+                :RoutingOperation
+                :ScrapReason
+                :Supplier
+                :TechnicalDocument
+                :UnitOfMeasure
+                :WorkCenter
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( :FinishedProduct
+                :RawMaterial
+                :SemifinishedProduct
+              )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( :Automatic
+                        :Manual
+                        :SemiAutomatic
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( :Closed
+                        :Completed
+                        :Open
+                        :WorkInProgress
+                      )
+] .
+
+
+[ rdf:type owl:AllDifferent ;
+  owl:distinctMembers ( :Low
+                        :Medium
+                        :Severe
+                      )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

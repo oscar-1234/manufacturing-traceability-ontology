@@ -152,7 +152,7 @@ The current version of the ontology does not represent:
 
 These elements may be introduced in future versions if they are required to answer additional competency questions.
 
-### 7. Competency Questions
+## 7. Competency Questions
 
 The competency questions used to define and validate the scope of the ontology are collected in the `Competency_questions_EN.csv` file.
 
@@ -179,3 +179,31 @@ The following abbreviations are also used:
 - **FG** = finished product;
 - **SFG** = semifinished product;
 - **RM** = raw material.
+
+## 8. Namespace and Language Policy
+
+Ontology entities use **English, ASCII-only identifiers** to ensure consistency across the ontology, sample data, validation rules, and SPARQL queries, and to avoid encoding-related issues across different tools.
+
+Human-readable names and definitions are provided in both Italian and English through multilingual `rdfs:label` and `rdfs:comment` annotations.
+
+The ontology uses the following namespace:
+
+`https://example.org/production-traceability/`
+
+The `example.org` domain is intentionally used as a placeholder because this project is a case study. The resulting IRIs serve as consistent identifiers within the ontology and its related files, but they are not intended to resolve to web resources.
+
+Anyone reusing or publishing the ontology in another context should replace this namespace with a stable, controlled, and preferably resolvable IRI. If the project evolves into an ontology intended for broader reuse, a permanent namespace will be selected.
+
+## 9. Files Available in the Repository
+
+The repository contains the ontology files, sample data, and documentation used to define and validate its scope.
+
+| File | Description |
+|---|---|
+| `README_IT.md` | Italian documentation for the ontology, including its domain, purpose, scope, modeling assumptions, and a description of the main concepts. |
+| `Batches.ttl` | OWL ontology representing batch and production traceability. |
+| `Batches_data.ttl` | Fictitious sample data used to populate and validate the ontology. |
+| `Competency_questions_IT.csv` | Competency questions in Italian, including their paths through the model and the corresponding SPARQL queries. |
+| `Competency_questions_EN.csv` | Competency questions in English, including their paths through the model and the corresponding SPARQL queries. |
+| `Design_Decision_Record_IT.md` | Italian Design Decision Record documenting the context, alternatives considered, modeling decisions, and their consequences. |
+| `Design_Decision_Record_EN.md` | English Design Decision Record documenting the context, alternatives considered, modeling decisions, and their consequences. |

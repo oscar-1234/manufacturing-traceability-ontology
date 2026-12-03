@@ -148,7 +148,7 @@ La versione attuale dell'ontologia non rappresenta:
 
 Questi elementi potranno essere introdotti in versioni successive qualora siano necessari per rispondere a nuove competency questions.
 
-### 7. Competency questions
+## 7. Competency questions
 
 Le competency questions utilizzate per definire e verificare il perimetro dell’ontologia sono raccolte nel file `Competency_questions_IT.csv`.
 
@@ -175,3 +175,31 @@ Sono inoltre utilizzate le seguenti abbreviazioni:
 - **PF** = prodotto finito;
 - **SL** = semilavorato;
 - **MP** = materia prima.
+
+## 9. Politica relativa allo spazio dei nomi e alla lingua
+
+Le entità dell’ontologia utilizzano **identificatori in inglese composti esclusivamente da caratteri ASCII**, per garantire coerenza tra l’ontologia, i dati di esempio, le regole di validazione e le query SPARQL, nonché per evitare problemi di codifica tra strumenti differenti.
+
+I nomi e le definizioni destinati alla lettura sono forniti sia in italiano sia in inglese tramite annotazioni multilingua `rdfs:label` e `rdfs:comment`.
+
+L’ontologia utilizza il seguente spazio dei nomi:
+
+`https://example.org/production-traceability/`
+
+Il dominio `example.org` viene utilizzato intenzionalmente come segnaposto, poiché questo progetto è un caso di studio. Gli IRI risultanti fungono da identificatori coerenti all’interno dell’ontologia e dei file correlati, ma non sono destinati a rimandare a risorse Web raggiungibili.
+
+Chiunque intenda riutilizzare o pubblicare l’ontologia in un altro contesto dovrebbe sostituire questo spazio dei nomi con un IRI stabile, controllato e preferibilmente risolvibile. Se il progetto evolverà in un’ontologia destinata a un riuso più ampio, verrà scelto uno spazio dei nomi permanente.
+
+## 9. File disponibili nel repository
+
+Il repository contiene i file dell’ontologia, i dati di esempio e la documentazione utilizzata per definirne e verificarne l’ambito.
+
+| File | Descrizione |
+|---|---|
+| `README_IT.md` | Documentazione in italiano dell’ontologia, comprendente dominio, scopo, perimetro, assunzioni di modellazione e descrizione dei concetti principali. |
+| `Batches.ttl` | Ontologia OWL per la rappresentazione della tracciabilità dei lotti e della produzione. |
+| `Batches_data.ttl` | Dati fittizi di esempio utilizzati per popolare e verificare l’ontologia. |
+| `Competency_questions_IT.csv` | Competency questions in italiano, con percorso nel modello e relative query SPARQL. |
+| `Competency_questions_EN.csv` | Competency questions in inglese, con percorso nel modello e relative query SPARQL. |
+| `Design_Decision_Record_IT.md` | Design Decision Record in italiano che documenta il contesto, le alternative considerate, le decisioni di modellazione adottate e le relative conseguenze. |
+| `Design_Decision_Record_EN.md` | Design Decision Record in inglese che documenta il contesto, le alternative considerate, le decisioni di modellazione adottate e le relative conseguenze. |

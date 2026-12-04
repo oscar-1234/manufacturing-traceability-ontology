@@ -199,6 +199,7 @@ Il repository contiene i file dell’ontologia, i dati di esempio e la documenta
 | `README_IT.md` | Documentazione in italiano dell’ontologia, comprendente dominio, scopo, perimetro, assunzioni di modellazione e descrizione dei concetti principali. |
 | `Batches.ttl` | Ontologia OWL per la rappresentazione della tracciabilità dei lotti e della produzione. |
 | `Batches_data.ttl` | Dati fittizi di esempio utilizzati per popolare e verificare l’ontologia. |
+| `Batches_shapes.ttl` | Shapes SHACL per la validazione dei dati rispetto ai vincoli e alle regole di integrità definiti per l’ontologia. |
 | `Competency_questions_IT.csv` | Competency questions in italiano, con percorso nel modello e relative query SPARQL. |
 | `Competency_questions_EN.csv` | Competency questions in inglese, con percorso nel modello e relative query SPARQL. |
 | `Design_Decision_Record_IT.md` | Design Decision Record in italiano che documenta il contesto, le alternative considerate, le decisioni di modellazione adottate e le relative conseguenze. |

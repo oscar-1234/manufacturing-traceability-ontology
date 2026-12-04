@@ -491,5 +491,6 @@ d:C_V3 rdf:type owl:NamedIndividual , :ProductionConfirmation ;
     :isPerformedBy d:Operator_Aldo ;
     :hasScrapQuantity "2.0"^^xsd:decimal ;
     :hasScrapReason :DamagedWhileMoving ;
+    :consumesBatch d:Batch_321 ;
     :hasCriticalitySeverity :Severe ;
     :hasCriticalityReason :MachineDowntime .

@@ -1,0 +1,353 @@
+@prefix :     <https://example.org/production-traceability/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+#################################################################
+#    Production confirmations	@en
+#    Conferme di produzione		@it
+#################################################################
+
+# R1 - Exactly one date			@en
+# R1 - Esattamente una data		@it
+:ConfirmationDateShape
+  a sh:PropertyShape ;
+  sh:targetClass :ProductionConfirmation ;
+  sh:path :hasConfirmationDate ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every confirmation must have exactly one date."@en ,
+             "Ogni conferma deve avere esattamente una data."@it .
+
+# R2 - At least one operator	@en
+# R2 - Almeno un operatore		@it
+:ConfirmationOperatorShape
+  a sh:PropertyShape ;
+  sh:targetClass :ProductionConfirmation ;
+  sh:path :isPerformedBy ;
+  sh:minCount 1 ;
+  sh:message "Every confirmation must have at least one operator."@en ,
+             "Ogni conferma deve avere almeno un operatore."@it .
+
+# R3 - Good quantity: at most one value, non-negative	@en
+# R3 - Quantità buona: al più un valore, non negativo	@it
+:GoodQuantityShape
+  a sh:PropertyShape ;
+  sh:targetClass :ProductionConfirmation ;
+  sh:path :hasGoodQuantity ;
+  sh:maxCount 1 ;
+  sh:minInclusive 0 ;
+  sh:message "The good quantity must be a single non-negative value."@en ,
+             "La quantità buona deve essere un solo valore non negativo."@it .
+
+# R4 - Scrap quantity: at most one value, non-negative		@en
+# R4 - Quantità di scarto: al più un valore, non negativo	@it
+:ScrapQuantityShape
+  a sh:PropertyShape ;
+  sh:targetClass :ProductionConfirmation ;
+  sh:path :hasScrapQuantity ;
+  sh:maxCount 1 ;
+  sh:minInclusive 0 ;
+  sh:message "The scrap quantity must be a single non-negative value."@en ,
+             "La quantità di scarto deve essere un solo valore non negativo."@it .
+
+# R5 - At least one of the following: a good quantity or a scrap quantity	@en
+# R5 - Almeno una tra quantità buona e quantità di scarto					@it
+:QuantityPresentShape
+  a sh:NodeShape ;
+  sh:targetClass :ProductionConfirmation ;
+  sh:message "Every confirmation must have a good quantity or a scrap quantity."@en ,
+             "Ogni conferma deve avere una quantità buona o una quantità di scarto."@it ;
+  sh:or (
+    [ sh:path :hasGoodQuantity  ; sh:minCount 1 ]
+    [ sh:path :hasScrapQuantity ; sh:minCount 1 ]
+  ) .
+
+# R6 - If the scrap quantity is greater than zero, a reason is mandatory	@en
+# R6 - Se lo scarto è maggiore di zero, il motivo è obbligatorio			@it
+:ScrapReasonRequiredShape
+  a sh:NodeShape ;
+  sh:targetClass :ProductionConfirmation ;
+  sh:message "If the scrap quantity is greater than zero, a scrap reason is mandatory."@en ,
+             "Se la quantità di scarto è maggiore di zero, il motivo di scarto è obbligatorio."@it ;
+  sh:not [
+    sh:and (
+      [ sh:path :hasScrapQuantity ; sh:minCount 1 ; sh:minExclusive 0 ]
+      [ sh:path :hasScrapReason   ; sh:maxCount 0 ]
+    )
+  ] .
+
+#################################################################
+#    Production orders		@en
+#    Ordini di produzione	@it
+#################################################################
+
+# R7 - The start date cannot be later than the finish date				@en
+# R7 - La data di inizio non può essere successiva alla data di fine	@it
+:OrderDatesShape
+  a sh:PropertyShape ;
+  sh:targetClass :ProductionOrder ;
+  sh:path :hasStartDate ;
+  sh:lessThanOrEquals :hasFinishDate ;
+  sh:message "The start date of an order cannot be later than its finish date."@en ,
+             "La data di inizio di un ordine non può essere successiva alla data di fine."@it .
+
+# R8 - A completed order must have a finish date			@en
+# R8 - Un ordine completato deve avere una data di fine		@it
+:CompletedOrderFinishDateShape
+  a sh:NodeShape ;
+  sh:targetClass :ProductionOrder ;
+  sh:message "A completed order must have a finish date."@en ,
+             "Un ordine completato deve avere una data di fine."@it ;
+  sh:not [
+    sh:and (
+      [ sh:path :hasStatus     ; sh:hasValue :Completed ]
+      [ sh:path :hasFinishDate ; sh:maxCount 0 ]
+    )
+  ] .
+
+# R9 - An order in progress must have a start date				@en
+# R9 - Un ordine in lavorazione deve avere una data di inizio	@it
+:InProgressOrderStartDateShape
+  a sh:NodeShape ;
+  sh:targetClass :ProductionOrder ;
+  sh:message "An order in progress must have a start date."@en ,
+             "Un ordine in lavorazione deve avere una data di inizio."@it ;
+  sh:not [
+    sh:and (
+      [ sh:path :hasStatus    ; sh:hasValue :WorkInProgress ]
+      [ sh:path :hasStartDate ; sh:maxCount 0 ]
+    )
+  ] .
+
+# R10 - An order in progress must have at least one confirmation	@en
+# R10 - Un ordine in lavorazione deve avere almeno una conferma		@it
+:InProgressOrderConfirmationShape
+  a sh:NodeShape ;
+  sh:targetClass :ProductionOrder ;
+  sh:message "An order in progress must have at least one confirmation."@en ,
+             "Un ordine in lavorazione deve avere almeno una conferma."@it ;
+  sh:not [
+    sh:and (
+      [ sh:path :hasStatus       ; sh:hasValue :WorkInProgress ]
+      [ sh:path :hasConfirmation ; sh:maxCount 0 ]
+    )
+  ] .
+
+# R11 - An open order cannot have confirmations		@en
+# R11 - Un ordine aperto non può avere conferme		@it
+:OpenOrderNoConfirmationShape
+  a sh:NodeShape ;
+  sh:targetClass :ProductionOrder ;
+  sh:message "An open order cannot have confirmations."@en ,
+             "Un ordine aperto non può avere conferme."@it ;
+  sh:not [
+    sh:and (
+      [ sh:path :hasStatus       ; sh:hasValue :Open ]
+      [ sh:path :hasConfirmation ; sh:minCount 1 ]
+    )
+  ] .
+
+# R12 - The produced batch must be a batch of the produced material		@en
+# R12 - Il lotto prodotto deve essere un lotto del materiale prodotto	@it
+:BatchMatchesMaterialShape
+  a sh:PropertyShape ;
+  sh:targetSubjectsOf :producesBatch ;
+  sh:path ( :producesBatch :isBatchOf ) ;
+  sh:equals :producesMaterial ;
+  sh:message "The produced batch must be a batch of the material the order produces."@en ,
+             "Il lotto prodotto deve essere un lotto del materiale che l'ordine produce."@it .
+
+# R13 - The executive routing must derive from the master routing of the produced material	@en
+# R13 - Il ciclo esecutivo deve derivare dal ciclo master del materiale prodotto			@it
+:RoutingDerivedFromMasterShape
+  a sh:PropertyShape ;
+  sh:targetObjectsOf :hasRouting ;
+  sh:path ( [ sh:inversePath :hasRouting ] :producesMaterial :hasMasterRouting ) ;
+  sh:equals :isDerivedFrom ;
+  sh:message "The executive routing must derive from the master routing of the produced material."@en ,
+             "Il ciclo esecutivo deve derivare dal ciclo master del materiale prodotto."@it .
+
+# R14 - The executive bill of materials must derive from the master bill of materials of the produced material	@en
+# R14 - La distinta esecutiva deve derivare dalla distinta master del materiale prodotto						@it
+:BillOfMaterialDerivedFromMasterShape
+  a sh:PropertyShape ;
+  sh:targetObjectsOf :hasBillOfMaterial ;
+  sh:path ( [ sh:inversePath :hasBillOfMaterial ] :producesMaterial :hasMasterBillOfMaterial ) ;
+  sh:equals :isDerivedFrom ;
+  sh:message "The executive bill of materials must derive from the master bill of materials of the produced material."@en ,
+             "La distinta esecutiva deve derivare dalla distinta master del materiale prodotto."@it .
+
+#################################################################
+#    Batch traceability			@en
+#    Tracciabilità dei lotti	@it
+#################################################################
+
+# R15 - Every consumed supplier batch must have at least one goods receipt	@en
+# R15 - Ogni lotto fornitore consumato deve avere almeno un'entrata merci	@it
+:ConsumedSupplierBatchReceiptShape
+  a sh:NodeShape ;
+  sh:targetObjectsOf :consumesBatch ;
+  sh:message "Every consumed supplier batch must have at least one goods receipt."@en ,
+             "Ogni lotto fornitore consumato deve avere almeno un'entrata merci."@it ;
+  sh:or (
+    [ sh:not [ sh:class :SupplierBatch ] ]
+    [ sh:path [ sh:inversePath :hasBatch ] ; sh:minCount 1 ]
+  ) .
+
+# R16 - Every production batch must be produced by at least one order		@en
+# R16 - Ogni lotto di produzione deve essere prodotto da almeno un ordine	@it
+:ProductionBatchOrderShape
+  a sh:PropertyShape ;
+  sh:targetClass :ProductionBatch ;
+  sh:path [ sh:inversePath :producesBatch ] ;
+  sh:minCount 1 ;
+  sh:message "Every production batch must be produced by at least one order."@en ,
+             "Ogni lotto di produzione deve essere prodotto da almeno un ordine."@it .
+
+#################################################################
+#    Goods receipts		@en
+#    Entrate merci		@it
+#################################################################
+
+# R17 - Exactly one material		@en
+# R17 - Esattamente un materiale	@it
+:GoodsReceiptMaterialShape
+  a sh:PropertyShape ;
+  sh:targetClass :GoodsReceipt ;
+  sh:path :hasMaterial ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every goods receipt must have exactly one material."@en ,
+             "Ogni entrata merci deve avere esattamente un materiale."@it .
+
+# R18 - Exactly one batch		@en
+# R18 - Esattamente un lotto	@it
+:GoodsReceiptBatchShape
+  a sh:PropertyShape ;
+  sh:targetClass :GoodsReceipt ;
+  sh:path :hasBatch ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every goods receipt must have exactly one batch."@en ,
+             "Ogni entrata merci deve avere esattamente un lotto."@it .
+
+# R19 - Exactly one supplier		@en
+# R19 - Esattamente un fornitore	@it
+:GoodsReceiptSupplierShape
+  a sh:PropertyShape ;
+  sh:targetClass :GoodsReceipt ;
+  sh:path :hasSupplier ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every goods receipt must have exactly one supplier."@en ,
+             "Ogni entrata merci deve avere esattamente un fornitore."@it .
+
+# R20 - Exactly one date		@en
+# R20 - Esattamente una data	@it
+:GoodsReceiptDateShape
+  a sh:PropertyShape ;
+  sh:targetClass :GoodsReceipt ;
+  sh:path :goodsReceiptDate ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every goods receipt must have exactly one date."@en ,
+             "Ogni entrata merci deve avere esattamente una data."@it .
+
+# R21 - Exactly one quantity		@en
+# R21 - Esattamente una quantità	@it
+:GoodsReceiptQuantityShape
+  a sh:PropertyShape ;
+  sh:targetClass :GoodsReceipt ;
+  sh:path :goodsReceiptQuantity ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every goods receipt must have exactly one quantity."@en ,
+             "Ogni entrata merci deve avere esattamente una quantità."@it .
+
+# R22 - The received quantity must be greater than zero		@en
+# R22 - La quantità ricevuta deve essere maggiore di zero	@it
+:GoodsReceiptQuantityPositiveShape
+  a sh:PropertyShape ;
+  sh:targetClass :GoodsReceipt ;
+  sh:path :goodsReceiptQuantity ;
+  sh:minExclusive 0 ;
+  sh:message "The received quantity must be greater than zero."@en ,
+             "La quantità ricevuta deve essere maggiore di zero."@it .
+
+#################################################################
+#    Plant structure				@en
+#    Struttura dello stabilimento	@it
+#################################################################
+
+# R23 - Every machine belongs to exactly one work center		@en
+# R23 - Ogni macchina appartiene a un solo centro di lavoro		@it
+:MachineWorkCenterShape
+  a sh:PropertyShape ;
+  sh:targetClass :Machine ;
+  sh:path [ sh:inversePath :hasMachine ] ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every machine must belong to exactly one work center."@en ,
+             "Ogni macchina deve appartenere a un solo centro di lavoro."@it .
+
+# R24 - Every work center belongs to exactly one department		@en
+# R24 - Ogni centro di lavoro appartiene a un solo reparto		@it
+:WorkCenterDepartmentShape
+  a sh:PropertyShape ;
+  sh:targetClass :WorkCenter ;
+  sh:path [ sh:inversePath :hasWorkCenter ] ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every work center must belong to exactly one department."@en ,
+             "Ogni centro di lavoro deve appartenere a un solo reparto."@it .
+
+# R25 - Every routing operation is executed in exactly one work center		@en
+# R25 - Ogni operazione di ciclo è eseguita in un solo centro di lavoro		@it
+:RoutingOperationWorkCenterShape
+  a sh:PropertyShape ;
+  sh:targetClass :RoutingOperation ;
+  sh:path :isExecutedIn ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
+  sh:message "Every routing operation must be executed in exactly one work center."@en ,
+             "Ogni operazione di ciclo deve essere eseguita in un solo centro di lavoro."@it .
+
+#################################################################
+#    Label quality				@en
+#    Qualità delle etichette	@it
+#################################################################
+
+# R26 - At least one Italian label			@en
+# R26 - Almeno un'etichetta in italiano		@it
+:ItalianLabelShape
+  a sh:PropertyShape ;
+  sh:targetClass owl:NamedIndividual ;
+  sh:path rdfs:label ;
+  sh:qualifiedValueShape [ sh:languageIn ( "it" ) ] ;
+  sh:qualifiedMinCount 1 ;
+  sh:message "Every individual must have an Italian label."@en ,
+             "Ogni individuo deve avere un'etichetta in italiano."@it .
+
+# R27 - At least one English label		@en
+# R27 - Almeno un'etichetta in inglese	@it
+:EnglishLabelShape
+  a sh:PropertyShape ;
+  sh:targetClass owl:NamedIndividual ;
+  sh:path rdfs:label ;
+  sh:qualifiedValueShape [ sh:languageIn ( "en" ) ] ;
+  sh:qualifiedMinCount 1 ;
+  sh:message "Every individual must have an English label."@en ,
+             "Ogni individuo deve avere un'etichetta in inglese."@it .
+
+# R28 - Labels only in Italian or English, one per language		@en
+# R28 - Etichette solo in italiano o inglese, una per lingua	@it
+:LabelLanguageShape
+  a sh:PropertyShape ;
+  sh:targetClass owl:NamedIndividual ;
+  sh:path rdfs:label ;
+  sh:languageIn ( "it" "en" ) ;
+  sh:uniqueLang true ;
+  sh:message "Labels must be in Italian or English, with at most one label per language."@en ,
+             "Le etichette devono essere in italiano o inglese, al massimo una per lingua."@it .

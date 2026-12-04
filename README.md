@@ -203,7 +203,7 @@ The repository contains the ontology files, sample data, and documentation used 
 | `README_IT.md` | Italian documentation for the ontology, including its domain, purpose, scope, modeling assumptions, and a description of the main concepts. |
 | `Batches.ttl` | OWL ontology representing batch and production traceability. |
 | `Batches_data.ttl` | Fictitious sample data used to populate and validate the ontology. |
-| `Batch_shapes.ttl` | SHACL shapes for validating data against the constraints and integrity rules defined for the ontology. |
+| `Batches_shapes.ttl` | SHACL shapes for validating data against the constraints and integrity rules defined for the ontology. |
 | `Competency_questions_IT.csv` | Competency questions in Italian, including their paths through the model and the corresponding SPARQL queries. |
 | `Competency_questions_EN.csv` | Competency questions in English, including their paths through the model and the corresponding SPARQL queries. |
 | `Design_Decision_Record_IT.md` | Italian Design Decision Record documenting the context, alternatives considered, modeling decisions, and their consequences. |
